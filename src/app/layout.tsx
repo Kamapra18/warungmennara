@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Bebas_Neue, Lora } from "next/font/google";
+import { Analytics } from "@vercel/analytics/react"; // ⬅️ Tambahkan ini
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -80,8 +81,10 @@ export default function RootLayout({
         ${bebasNeue.variable} 
         ${lora.variable} 
         antialiased
-      `}>
+      `}
+      >
         {children}
+        <Analytics /> 
       </body>
     </html>
   );

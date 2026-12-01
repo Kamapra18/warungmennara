@@ -1,15 +1,29 @@
 import Image from 'next/image';
 
-const Logo = () => (
-  <div className="flex items-center gap-2">
-    <Image
-      src="/Logo_Mennara_Fiks.png"
-      alt="Logo Warung Mennara"
-      width={40}
-      height={40}
-    />
-    <span className="text-lg font-bold text-[#432100]">WARUNG MENNARA</span>
-  </div>
-);
+interface LogoProps {
+  src?: string;
+}
+
+const Logo = ({ src }: LogoProps) => {
+  const logoSrc = src || '/Logo_Mennara_Fiks.png';
+
+  return (
+    <a
+      href="#home"
+      className="flex min-h-11 items-center gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+    >
+      <Image
+        src={logoSrc}
+        alt="Logo Warung Mennara"
+        width={40}
+        height={40}
+        className="h-10 w-10 object-contain"
+      />
+      <span className="font-heading text-lg tracking-[0.5px] text-cream sm:text-xl">
+        WARUNG MENNARA
+      </span>
+    </a>
+  );
+};
 
 export default Logo;

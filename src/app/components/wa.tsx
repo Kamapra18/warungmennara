@@ -1,22 +1,24 @@
-import React from "react";
-import { FaWhatsapp } from "react-icons/fa";
+import { FaWhatsapp } from 'react-icons/fa';
 
-const WhatsAppFloatingButton: React.FC = () => {
-  const phoneNumber = "6281237735005";
-  const message =
-    "Halo, saya ingin tanya dulu tentang produk Warung Mennara, bisa?";
-  const whatsappLink = `https://api.whatsapp.com/send?phone=${phoneNumber}&text=${encodeURIComponent(
-    message
-  )}`;
+import { buildWaLink } from '@/lib/buildWaLink';
+
+interface WhatsAppFloatingButtonProps {
+  waNumber: string;
+}
+
+const WhatsAppFloatingButton = ({ waNumber }: WhatsAppFloatingButtonProps) => {
+  const whatsappLink = buildWaLink(waNumber);
 
   return (
     <a
       href={whatsappLink}
       target="_blank"
       rel="noopener noreferrer"
-      className="fixed bottom-5 right-6 z-40 bg-[#25D366] hover:bg-[#1ebe5d] text-white px-4 py-3 rounded-full shadow-lg transition duration-300 flex items-center gap-2">
-      <FaWhatsapp size={24} />
-      <span className="hidden md:inline font-medium">Chat Kami</span>
+      aria-label="Chat kami di WhatsApp"
+      className="fixed bottom-5 right-5 z-40 inline-flex min-h-12 items-center gap-2 rounded-full bg-wa px-4 py-3 text-paper shadow-lg transition-colors hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+    >
+      <FaWhatsapp aria-hidden="true" size={24} />
+      <span className="hidden font-medium md:inline">Chat kami</span>
     </a>
   );
 };

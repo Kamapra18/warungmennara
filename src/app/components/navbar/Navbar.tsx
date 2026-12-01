@@ -4,33 +4,38 @@ import { useEffect, useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
-import { FaWhatsapp } from 'react-icons/fa';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-import { buildWaLink } from '@/lib/buildWaLink';
-import { Button } from '../ui/Button';
 import Logo from './Logo';
 import MobileMenu from './MobileMenu';
-import NavLinks from './NavLinks';
+import NavLinks, { NAV_LINKS } from './NavLinks';
 
 interface NavbarProps {
   logoUrl?: string;
-  waNumber: string;
 }
 
 const MOBILE_MENU_ID = 'mobile-menu';
 
-export default function Navbar({ logoUrl, waNumber }: NavbarProps) {
+export default function Navbar({ logoUrl }: NavbarProps) {
   const [open, setOpen] = useState(false);
+  const [menuMounted, setMenuMounted] = useState(false);
+  const [activeHref, setActiveHref] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
-  const waLink = buildWaLink(waNumber);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (NAV_LINKS.some((link) => link.href === hash)) {
+      setActiveHref(hash);
+    }
   }, []);
 
   useEffect(() => {
@@ -50,11 +55,9 @@ export default function Navbar({ logoUrl, waNumber }: NavbarProps) {
       return;
     }
 
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    const firstLink = menuRef.current?.querySelector<HTMLElement>('a, button');
-    firstLink?.focus();
+    const root = document.documentElement;
+    const previousOverflow = root.style.overflow;
+    root.style.overflow = 'hidden';
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -67,78 +70,104 @@ export default function Navbar({ logoUrl, waNumber }: NavbarProps) {
 
     return () => {
       document.removeEventListener('keydown', onKeyDown);
-      document.body.style.overflow = previousOverflow;
+      root.style.overflow = previousOverflow;
     };
   }, [open]);
 
   useGSAP(
     () => {
-      if (!open || !menuRef.current) {
-        return;
-      }
+      gsap.registerPlugin(ScrollTrigger);
 
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        return;
-      }
+      const sections = [
+        { id: 'home', href: null },
+        ...NAV_LINKS.map((link) => ({ id: link.href.slice(1), href: link.href })),
+      ];
 
-      gsap.from(menuRef.current, {
-        opacity: 0,
-        y: -8,
-        duration: 0.2,
-        ease: 'power2.out',
+      const triggers = sections.map(({ id, href }) => {
+        const element = document.getElementById(id);
+        if (!element) return null;
+
+        return ScrollTrigger.create({
+          trigger: element,
+          start: id === 'home' ? 'top top' : 'top 45%',
+          end: 'bottom 45%',
+          onToggle: (self) => {
+            if (self.isActive) {
+              setActiveHref(href);
+            }
+          },
+          onRefresh: (self) => {
+            if (self.isActive) {
+              setActiveHref(href);
+            }
+          },
+        });
       });
+
+      const refreshFrame = requestAnimationFrame(() => ScrollTrigger.refresh());
+
+      return () => {
+        cancelAnimationFrame(refreshFrame);
+        triggers.forEach((trigger) => trigger?.kill());
+      };
     },
-    { dependencies: [open] },
+    { dependencies: [] },
   );
+
+  const openMenu = () => {
+    setMenuMounted(true);
+    setOpen(true);
+  };
+
+  const closeMenu = () => {
+    setOpen(false);
+  };
+
+  const toggleMenu = () => {
+    if (open) {
+      closeMenu();
+    } else {
+      openMenu();
+    }
+  };
 
   return (
     <header
-      className={`sticky top-0 z-50 h-16 border-b bg-espresso transition-[box-shadow,border-color] duration-200 ${
+      className={`sticky top-0 z-50 h-16 border-b bg-espresso transition-[box-shadow,border-color] duration-200 motion-reduce:transition-none ${
         scrolled ? 'border-gold/40 shadow-lg' : 'border-transparent shadow-none'
       }`}
     >
       <nav
         aria-label="Navigasi utama"
-        className="mx-auto flex h-full max-w-[1120px] items-center justify-between gap-3 px-4 md:px-6"
+        className="mx-auto flex h-full max-w-[1120px] items-center justify-between gap-4 px-4 md:px-6"
       >
         <Logo src={logoUrl} />
 
         <div className="hidden md:block">
-          <NavLinks />
+          <NavLinks activeHref={activeHref} />
         </div>
 
-        <div className="flex items-center gap-2">
-          <Button
-            variant="whatsapp"
-            href={waLink}
-            target="_blank"
-            aria-label="Order via WhatsApp"
-          >
-            <FaWhatsapp aria-hidden="true" className="h-4 w-4" />
-            <span className="md:hidden">Order</span>
-            <span className="hidden md:inline">Order via WhatsApp</span>
-          </Button>
-
-          <button
-            ref={toggleRef}
-            type="button"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-md text-cream transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold md:hidden"
-            aria-label={open ? 'Tutup menu' : 'Buka menu'}
-            aria-expanded={open}
-            aria-controls={MOBILE_MENU_ID}
-            onClick={() => setOpen((value) => !value)}
-          >
-            {open ? <X aria-hidden="true" size={22} /> : <Menu aria-hidden="true" size={22} />}
-          </button>
-        </div>
+        <button
+          ref={toggleRef}
+          type="button"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-md text-cream transition-colors motion-reduce:transition-none hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold md:hidden"
+          aria-label={open ? 'Tutup menu' : 'Buka menu'}
+          aria-expanded={open}
+          aria-controls={MOBILE_MENU_ID}
+          onClick={toggleMenu}
+        >
+          {open ? <X aria-hidden="true" size={22} /> : <Menu aria-hidden="true" size={22} />}
+        </button>
       </nav>
 
-      {open ? (
+      {menuMounted ? (
         <MobileMenu
           id={MOBILE_MENU_ID}
           menuRef={menuRef}
-          waNumber={waNumber}
-          onClose={() => setOpen(false)}
+          activeHref={activeHref}
+          open={open}
+          onClose={closeMenu}
+          onExited={() => setMenuMounted(false)}
         />
       ) : null}
     </header>

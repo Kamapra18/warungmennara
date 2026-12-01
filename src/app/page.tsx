@@ -18,11 +18,12 @@ export default async function HomePage() {
 
   return (
     <main className="min-h-screen">
-      <Navbar logoUrl={logoUrl} waNumber={settings.wa_number} />
+      <Navbar logoUrl={logoUrl} />
       <Hero
         title={settings.hero_title}
         subtitle={settings.hero_subtitle}
         imageUrl={heroImageUrl}
+        logoUrl={logoUrl}
         waNumber={settings.wa_number}
       />
       <MenuSection />

@@ -5,18 +5,35 @@ export const NAV_LINKS = [
   { label: 'Kontak', href: '#contact' },
 ] as const;
 
-const NavLinks = () => (
-  <ul className="flex items-center gap-6">
-    {NAV_LINKS.map((link) => (
-      <li key={link.href}>
-        <a
-          href={link.href}
-          className="flex min-h-11 items-center text-sm font-medium text-cream transition-colors hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
-        >
-          {link.label}
-        </a>
-      </li>
-    ))}
+interface NavLinksProps {
+  activeHref: string | null;
+}
+
+const NavLinks = ({ activeHref }: NavLinksProps) => (
+  <ul className="flex items-center gap-7">
+    {NAV_LINKS.map((link) => {
+      const isActive = activeHref === link.href;
+
+      return (
+        <li key={link.href}>
+          <a
+            href={link.href}
+            aria-current={isActive ? 'location' : undefined}
+            className={`relative flex min-h-11 items-center text-sm font-medium transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold ${
+              isActive ? 'text-gold' : 'text-cream hover:text-gold'
+            }`}
+          >
+            {link.label}
+            <span
+              aria-hidden="true"
+              className={`absolute inset-x-0 -bottom-0.5 h-px origin-left bg-gold transition-transform duration-300 motion-reduce:transition-none ${
+                isActive ? 'scale-x-100' : 'scale-x-0'
+              }`}
+            />
+          </a>
+        </li>
+      );
+    })}
   </ul>
 );
 

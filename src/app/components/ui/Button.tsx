@@ -39,6 +39,7 @@ export function Button({
   const classes = [
     'inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-[18px] py-2.5 text-sm font-medium transition-all duration-200',
     'hover:-translate-y-0.5 active:translate-y-px',
+    'motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:translate-y-0',
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
     'disabled:pointer-events-none disabled:opacity-50',
     variantClasses[variant],

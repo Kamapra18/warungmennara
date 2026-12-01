@@ -1,19 +1,18 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Bebas_Neue, Lora } from "next/font/google";
+import { Bebas_Neue, DM_Sans } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react"; // ⬅️ Tambahkan ini
 import "./globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 const bebasNeue = Bebas_Neue({
   weight: "400",
   subsets: ["latin"],
-  variable: "--font-bebas",
+  variable: "--font-bebas-neue",
 });
-const lora = Lora({ subsets: ["latin"], variable: "--font-lora" });
+const dmSans = DM_Sans({
+  weight: ["400", "500"],
+  subsets: ["latin"],
+  variable: "--font-dm-sans",
+});
 
 export const metadata: Metadata = {
   title: {
@@ -76,10 +75,8 @@ export default function RootLayout({
       <head />
       <body
         className={`
-        ${geistSans.variable} 
-        ${geistMono.variable} 
-        ${bebasNeue.variable} 
-        ${lora.variable} 
+        ${bebasNeue.variable}
+        ${dmSans.variable}
         antialiased
       `}
       >

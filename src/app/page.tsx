@@ -1,7 +1,7 @@
 import { ContactSection } from "./components/contact/ContactSection";
 import UlasanSection from "./components/testimoni/UlasanSection";
 import MenuSection from "./components/menu/MenuSection";
-import FAQSection from "./components/F&Q/FAQSection";
+import FAQSection from "./components/faq/FAQSection";
 import Footer from "./components/Footer";
 import Hero from "./components/hero/Hero";
 import Navbar from "./components/navbar/Navbar";

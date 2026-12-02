@@ -22,7 +22,7 @@ export function PriceRow({
         aria-hidden="true"
         className="mb-1 min-w-3 flex-1 border-b-[1.5px] border-dotted border-brown"
       />
-      <span className={`shrink-0 text-right font-medium text-brown ${valueClassName}`}>
+      <span className={`min-w-0 break-words text-right font-medium text-brown ${valueClassName}`}>
         {value}
       </span>
     </div>

@@ -26,7 +26,7 @@ export default async function HomePage() {
         logoUrl={logoUrl}
         waNumber={settings.wa_number}
       />
-      <MenuSection />
+      <MenuSection settings={settings} />
       <UlasanSection />
       <FAQSection />
       <VideoUlasanPage />

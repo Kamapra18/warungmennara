@@ -29,13 +29,24 @@ export default async function ProtectedLayout({
     redirect('/admin/login');
   }
 
+  console.log('[admin/auth] Checking admin status for user:', user.id, user.email);
+
   const { data: adminData, error: adminError } = await supabase
     .from('admins')
     .select('user_id')
     .eq('user_id', user.id)
-    .single();
+    .maybeSingle();
 
-  if (adminError || !adminData) {
+  console.log('[admin/auth] Query result:', { adminData, adminError });
+
+  if (adminError) {
+    console.error('[admin/auth] Database error:', adminError);
+    // Jangan signOut di sini, biarkan error jelas
+    redirect('/admin/login?error=server_error');
+  }
+
+  if (!adminData) {
+    console.warn('[admin/auth] User not in admins table:', user.id);
     await supabase.auth.signOut();
     redirect('/admin/login?error=unauthorized');
   }

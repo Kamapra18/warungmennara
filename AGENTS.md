@@ -12,11 +12,18 @@ To update antislop later: `npx antislop-ai --update`, or run `npx antislop-ai` a
 <!-- antislop:end -->
 
 
-ATURAN GIT (menggantikan perintah commit apa pun di prompt ini)
-- Format commit: subject satu baris "<type>(<feature>): <description>", lalu satu baris body "Files: <daftar file>".
+## Prioritas aturan
+- Identitas visual (bingkai ganda, garis titik, stempel, palet, font) mengikuti design.md. Jika filter antislop bertentangan dengan design.md, design.md yang menang. Antislop dipakai sebagai filter kualitas untuk hal yang tidak diatur design.md.
+- Urutan kerja dan cakupan mengikuti panduan.md. Satu langkah dalam satu waktu, lalu berhenti dan lapor.
+- Pakai skill antislop yang sesuai area kerja saja (misalnya core dan ui untuk komponen, layoutmobile untuk responsif). Lewati copywriting kecuali sedang menulis teks.
+
+## Aturan Git
+Berlaku untuk semua langkah dan menggantikan format commit di prompt atau panduan.md.
+- Format commit: subject satu baris "<type>(<feature>): <description>", lalu body "Files: <daftar file>".
 - type: feat, fix, style, refactor, chore, docs. feature: satu kata huruf kecil sesuai area (testimonials, faq, menu, hero, navbar, footer, contact, admin, supabase, design-tokens, ui).
 - description: bahasa Inggris, huruf kecil, kata kerja bentuk dasar, tanpa titik di akhir, maksimal sekitar 72 karakter.
 - Files: nama file yang dibuat, diubah, atau dihapus, dipisah koma, boleh diberi tanda (baru) atau (dihapus). Ambil dari git diff --cached --name-only, jangan menebak.
-- Cara commit: git add file satu per satu (DILARANG git add . atau git add -A, supaya perubahan tidak terkait seperti .gitignore dan next.config.ts tidak ikut). Lalu: git commit -m "<subject>" -m "Files: <daftar>".
+- Cara commit: git add file satu per satu (DILARANG git add . atau git add -A). Lalu: git commit -m "<subject>" -m "Files: <daftar>".
+- Perubahan yang tidak terkait dengan langkah berjalan (misalnya AGENTS.md, .gitignore, next.config.ts) jangan ikut dikomit. Laporkan saja.
 - Satu langkah, satu commit. Perbaikan terpisah, commit terpisah.
 - DILARANG git push, git push --force, mengubah remote, membuat tag, git commit --amend, rebase, atau reset pada commit yang sudah ada. Commit hanya di lokal.

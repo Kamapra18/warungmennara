@@ -84,7 +84,9 @@ export default function Lightbox({
     }
 
     return () => {
-      if (dialogRef.current?.open) {
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      const dialog = dialogRef.current;
+      if (dialog?.open) {
         document.body.style.overflow = "";
         document.body.style.paddingRight = "";
         document.body.style.scrollbarGutter = "";

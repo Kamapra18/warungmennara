@@ -288,12 +288,6 @@ export default function TestimoniGallery({
               key={testimonial.id}
               type="button"
               onClick={() => openLightbox(index)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  openLightbox(index);
-                }
-              }}
               aria-haspopup="dialog"
               aria-label={`Perbesar testimoni ${index + 1} dari ${testimonials.length}`}
               ref={(el) => {

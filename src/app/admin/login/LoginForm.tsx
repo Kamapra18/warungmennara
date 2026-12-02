@@ -13,13 +13,16 @@ export default function LoginForm() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-
-  const redirectTo = searchParams.get('redirect') || '/admin';
+  const [redirectTo, setRedirectTo] = useState('/admin');
 
   useEffect(() => {
+    const redirect = searchParams.get('redirect');
     const authError = searchParams.get('error');
+    if (redirect) setRedirectTo(redirect);
     if (authError === 'unauthorized') {
       setError('Akun ini tidak memiliki akses admin. Hubungi administrator.');
+    } else if (authError === 'server_error') {
+      setError('Terjadi kesalahan server. Silakan coba lagi.');
     }
   }, [searchParams]);
 

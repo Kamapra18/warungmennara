@@ -1,24 +1,48 @@
 import { ContactInfo } from "./ContactInfo";
 import { ContactMap } from "./ContactMap";
-import { SectionHeader } from "./SectionHeader";
+import { SectionHeader } from "../ui/SectionHeader";
+import { LabelFrame } from "../ui/LabelFrame";
+import type { SiteSettings } from "@/lib/types";
 
-export const ContactSection = () => {
+interface ContactSectionProps {
+  settings: SiteSettings;
+}
+
+export const ContactSection = ({ settings }: ContactSectionProps) => {
+  const {
+    contact_title,
+    address,
+    phone,
+    wa_number,
+    email,
+  } = settings;
+
+  const waLink = wa_number ? `https://wa.me/${wa_number.replace(/\D/g, "")}` : "";
+
   return (
-    <section id="contact" className="bg-[#E8C8A1] text-[#2c1d0b]">
-      <div className="text-center py-10 px-10">
-        <SectionHeader
-          title="Get in Touch"
-          subtitle="Ada pertanyaan atau ingin pesan langsung? Hubungi kami di bawah ini, ya!"
-        />
+    <section id="contact" className="bg-sand py-16 md:py-24">
+      <div className="mx-auto max-w-6xl px-4">
+        <SectionHeader title={contact_title || "Get in touch"} className="mb-8 md:mb-10" />
+
+        <LabelFrame variant="single" surface="paper" className="mb-8 md:mb-10">
+          <div className="p-1 md:p-2 grid md:grid-cols-2 gap-10">
+            <div className="flex flex-col justify-center items-start space-y-4">
+              <h3 className="font-heading text-xl md:text-2xl leading-none tracking-[0.5px] text-espresso">
+                INFORMASI KONTAK
+              </h3>
+              <p className="text-ink-soft">Hubungi kami langsung di sini:</p>
+            </div>
+            <ContactInfo
+              address={address}
+              phone={phone}
+              email={email}
+              waLink={waLink}
+            />
+          </div>
+        </LabelFrame>
+
+        {address && <ContactMap address={address} />}
       </div>
-      <div className="bg-[#D4AA7D] py-10 px-6 md:px-20 grid md:grid-cols-2 gap-10">
-        <div className="flex flex-col justify-center items-start space-y-4">
-          <h3 className="text-2xl font-bold mb-2">INFORMASI KONTAK</h3>
-          <p>Hubungi kami langsung di sini:</p>
-        </div>
-        <ContactInfo />
-      </div>
-      <ContactMap />
     </section>
   );
 };

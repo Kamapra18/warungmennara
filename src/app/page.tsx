@@ -30,9 +30,9 @@ export default async function HomePage() {
       <TestimoniSection />
       <FaqSection />
       <VideoUlasanPage />
-      <ContactSection />
+      <ContactSection settings={settings} />
       <WhatsAppFloatingButton waNumber={settings.wa_number} />
-      <Footer />
+      <Footer settings={settings} />
     </main>
   );
 }

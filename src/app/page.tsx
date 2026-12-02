@@ -2,9 +2,9 @@ import { ContactSection } from './components/contact/ContactSection';
 import Footer from './components/Footer';
 import Hero from './components/hero/Hero';
 import Navbar from './components/navbar/Navbar';
-import FAQSection from './components/faq/FAQSection';
+import FaqSection from './components/faq/FaqSection';
 import MenuSection from './components/menu/MenuSection';
-import UlasanSection from './components/testimoni/UlasanSection';
+import TestimoniSection from './components/testimoni/TestimoniSection';
 import VideoUlasanPage from './components/video/video';
 import WhatsAppFloatingButton from './components/wa';
 import { getSiteSettings } from '@/lib/data';
@@ -27,8 +27,8 @@ export default async function HomePage() {
         waNumber={settings.wa_number}
       />
       <MenuSection settings={settings} />
-      <UlasanSection />
-      <FAQSection />
+      <TestimoniSection />
+      <FaqSection />
       <VideoUlasanPage />
       <ContactSection />
       <WhatsAppFloatingButton waNumber={settings.wa_number} />

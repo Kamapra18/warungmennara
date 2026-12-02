@@ -1,6 +1,6 @@
 import type { RefObject } from 'react';
-import { useGSAP } from '@gsap/react';
-import gsap from 'gsap';
+
+import { gsap, prefersReducedMotion, useGSAP } from '@/lib/gsap';
 
 import { NAV_LINKS } from './NavLinks';
 
@@ -35,7 +35,7 @@ const MobileMenu = ({
       };
       gsap.killTweensOf([menu, ...items]);
 
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (prefersReducedMotion()) {
         gsap.set(menu, { autoAlpha: open ? 1 : 0, y: 0 });
         gsap.set(items, { autoAlpha: open ? 1 : 0, y: 0 });
         if (open) focusFirstLink();

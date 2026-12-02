@@ -2,9 +2,8 @@
 
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Menu, X } from 'lucide-react';
-import { useGSAP } from '@gsap/react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+import { ScrollTrigger, scheduleScrollTriggerRefresh, useGSAP } from '@/lib/gsap';
 
 import Logo from './Logo';
 import MobileMenu from './MobileMenu';
@@ -77,8 +76,6 @@ export default function Navbar({ logoUrl }: NavbarProps) {
 
   useGSAP(
     () => {
-      gsap.registerPlugin(ScrollTrigger);
-
       const sections = [
         { id: 'home', href: null },
         ...NAV_LINKS.map((link) => ({ id: link.href.slice(1), href: link.href })),
@@ -105,10 +102,10 @@ export default function Navbar({ logoUrl }: NavbarProps) {
         });
       });
 
-      const refreshFrame = requestAnimationFrame(() => ScrollTrigger.refresh());
+      const cancelRefresh = scheduleScrollTriggerRefresh();
 
       return () => {
-        cancelAnimationFrame(refreshFrame);
+        cancelRefresh();
         triggers.forEach((trigger) => trigger?.kill());
       };
     },

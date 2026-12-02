@@ -2,12 +2,10 @@
 
 import Image from 'next/image';
 import { useRef } from 'react';
-import { useGSAP } from '@gsap/react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FaWhatsapp } from 'react-icons/fa';
 
 import { buildWaLink } from '@/lib/buildWaLink';
+import { GSAP_MEDIA, gsap, scheduleScrollTriggerRefresh, useGSAP } from '@/lib/gsap';
 import { Button } from '../ui/Button';
 import { LabelFrame } from '../ui/LabelFrame';
 import { Stamp } from '../ui/Stamp';
@@ -31,10 +29,9 @@ export default function Hero({ title, subtitle, imageUrl, logoUrl, waNumber }: H
       const section = sectionRef.current;
       if (!section) return;
 
-      gsap.registerPlugin(ScrollTrigger);
       const mediaQuery = gsap.matchMedia();
 
-      mediaQuery.add('(prefers-reduced-motion: no-preference)', () => {
+      mediaQuery.add(GSAP_MEDIA.motionSafe, () => {
         const intro = gsap.timeline({ defaults: { ease: 'power3.out' } });
 
         intro
@@ -112,7 +109,7 @@ export default function Hero({ title, subtitle, imageUrl, logoUrl, waNumber }: H
       });
 
       mediaQuery.add(
-        '(prefers-reduced-motion: no-preference) and (min-width: 768px)',
+        `${GSAP_MEDIA.motionSafe} and ${GSAP_MEDIA.desktop}`,
         () => {
           const scrollTrigger = {
             trigger: section,
@@ -170,7 +167,7 @@ export default function Hero({ title, subtitle, imageUrl, logoUrl, waNumber }: H
       );
 
       mediaQuery.add(
-        '(prefers-reduced-motion: no-preference) and (max-width: 767px)',
+        `${GSAP_MEDIA.motionSafe} and ${GSAP_MEDIA.mobile}`,
         () => {
           const scrollTrigger = {
             trigger: section,
@@ -207,7 +204,7 @@ export default function Hero({ title, subtitle, imageUrl, logoUrl, waNumber }: H
       );
 
       mediaQuery.add(
-        '(prefers-reduced-motion: no-preference) and (pointer: fine)',
+        `${GSAP_MEDIA.motionSafe} and ${GSAP_MEDIA.finePointer}`,
         () => {
           const layerConfig = [
             { selector: '[data-hero="image-depth"]', x: 16, y: 14 },
@@ -296,10 +293,10 @@ export default function Hero({ title, subtitle, imageUrl, logoUrl, waNumber }: H
         },
       );
 
-      const refreshFrame = requestAnimationFrame(() => ScrollTrigger.refresh());
+      const cancelRefresh = scheduleScrollTriggerRefresh();
 
       return () => {
-        cancelAnimationFrame(refreshFrame);
+        cancelRefresh();
         mediaQuery.revert();
       };
     },

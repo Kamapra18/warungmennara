@@ -37,7 +37,7 @@ export default async function ProtectedLayout({
 
   if (adminError || !adminData) {
     await supabase.auth.signOut();
-    redirect('/admin/login');
+    redirect('/admin/login?error=unauthorized');
   }
 
   return (

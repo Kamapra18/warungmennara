@@ -10,3 +10,13 @@ Only an explicit choice of antislop during or after selects a session mode. A re
 If the mode is unresolved, ask during/after and end the response; wait for the answer before any UI review, planning, or concept. For read-only tasks, put the active-mode notice only at the start of the final answer, never in progress messages. For editing tasks, announce before the first edit and omit it from the final answer.
 To update antislop later: `npx antislop-ai --update`, or run `npx antislop-ai` and pick Overwrite them.
 <!-- antislop:end -->
+
+
+ATURAN GIT (menggantikan perintah commit apa pun di prompt ini)
+- Format commit: subject satu baris "<type>(<feature>): <description>", lalu satu baris body "Files: <daftar file>".
+- type: feat, fix, style, refactor, chore, docs. feature: satu kata huruf kecil sesuai area (testimonials, faq, menu, hero, navbar, footer, contact, admin, supabase, design-tokens, ui).
+- description: bahasa Inggris, huruf kecil, kata kerja bentuk dasar, tanpa titik di akhir, maksimal sekitar 72 karakter.
+- Files: nama file yang dibuat, diubah, atau dihapus, dipisah koma, boleh diberi tanda (baru) atau (dihapus). Ambil dari git diff --cached --name-only, jangan menebak.
+- Cara commit: git add file satu per satu (DILARANG git add . atau git add -A, supaya perubahan tidak terkait seperti .gitignore dan next.config.ts tidak ikut). Lalu: git commit -m "<subject>" -m "Files: <daftar>".
+- Satu langkah, satu commit. Perbaikan terpisah, commit terpisah.
+- DILARANG git push, git push --force, mengubah remote, membuat tag, git commit --amend, rebase, atau reset pada commit yang sudah ada. Commit hanya di lokal.

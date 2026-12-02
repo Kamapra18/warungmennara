@@ -10,6 +10,7 @@ import {
   gsap,
   useGSAP,
 } from "@/lib/gsap";
+import Lightbox from "./Lightbox";
 import type { Testimonial } from "@/lib/types";
 
 interface TestimoniGalleryProps {
@@ -31,7 +32,29 @@ export default function TestimoniGallery({
   const firstImageLoaded = useRef(false);
   const refreshScheduled = useRef(false);
 
+  // Lightbox state
+  const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState(0);
+
   const isDesktopCarousel = !isMobile && testimonials.length > 3;
+
+  const openLightbox = useCallback((index: number) => {
+    setLightboxIndex(index);
+    setIsLightboxOpen(true);
+  }, []);
+
+  const closeLightbox = useCallback(() => {
+    setIsLightboxOpen(false);
+  }, []);
+
+  const navigateLightbox = useCallback((direction: "prev" | "next") => {
+    setLightboxIndex((current) => {
+      if (direction === "prev") {
+        return (current - 1 + testimonials.length) % testimonials.length;
+      }
+      return (current + 1) % testimonials.length;
+    });
+  }, [testimonials.length]);
 
   useEffect(() => {
     const media = window.matchMedia("(max-width: 767px)");
@@ -261,15 +284,27 @@ export default function TestimoniGallery({
             }
           `}>
           {testimonials.map((testimonial, index) => (
-            <article
+            <button
               key={testimonial.id}
+              type="button"
+              onClick={() => openLightbox(index)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  openLightbox(index);
+                }
+              }}
+              aria-haspopup="dialog"
+              aria-label={`Perbesar testimoni ${index + 1} dari ${testimonials.length}`}
               ref={(el) => {
-                cardRefs.current[index] = el;
+                cardRefs.current[index] = el as HTMLElement | null;
               }}
               className={`
                 relative min-w-0 shrink-0 snap-start
                 transition-transform duration-200 motion-reduce:transition-none
-                hover:-translate-y-[3px]
+                [@media(hover:hover)]:hover:-translate-y-[3px]
+                focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold
+                text-left w-full
                 ${
                   isMobile
                     ? "w-[75%] md:w-[70%]"
@@ -285,25 +320,27 @@ export default function TestimoniGallery({
                   ? { flex: "0 0 calc((100% - 3rem) / 3)" }
                   : undefined
               }>
-              <div className="relative aspect-[4/5] w-full overflow-hidden border border-line-strong bg-placeholder transition-colors duration-200 motion-reduce:transition-none [@media(hover:hover)]:hover:border-espresso">
-                <Image
-                  src={testimonial.image_url}
-                  alt={
-                    testimonial.caption || "Testimoni pelanggan Warung Mennara"
-                  }
-                  fill
-                  sizes={
-                    isMobile
-                      ? "75vw"
-                      : testimonials.length > 3
-                      ? "calc(33.333% - 16px)"
-                      : "calc(33.333% - 16px)"
-                  }
-                  className="object-cover transition-transform duration-300 motion-reduce:transition-none [@media(hover:hover)]:hover:scale-[1.03]"
-                  loading="lazy"
-                />
-              </div>
-            </article>
+              <article className="w-full h-full">
+                <div className="relative aspect-[4/5] w-full overflow-hidden border border-line-strong bg-placeholder transition-colors duration-200 motion-reduce:transition-none [@media(hover:hover)]:hover:border-espresso">
+                  <Image
+                    src={testimonial.image_url}
+                    alt={
+                      testimonial.caption || "Testimoni pelanggan Warung Mennara"
+                    }
+                    fill
+                    sizes={
+                      isMobile
+                        ? "75vw"
+                        : testimonials.length > 3
+                        ? "calc(33.333% - 16px)"
+                        : "calc(33.333% - 16px)"
+                    }
+                    className="object-cover transition-transform duration-300 motion-reduce:transition-none [@media(hover:hover)]:hover:scale-[1.03]"
+                    loading="lazy"
+                  />
+                </div>
+              </article>
+            </button>
           ))}
         </div>
 
@@ -404,6 +441,13 @@ export default function TestimoniGallery({
           ))}
         </div>
       )}
+      <Lightbox
+        isOpen={isLightboxOpen}
+        testimonials={testimonials}
+        initialIndex={lightboxIndex}
+        onClose={closeLightbox}
+        onNavigate={navigateLightbox}
+      />
     </div>
   );
 }

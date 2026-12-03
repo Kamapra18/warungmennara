@@ -361,7 +361,7 @@ export default function TestimoniContent({ initialTestimonials }: TestimoniConte
           <div>
             <h1 className="text-2xl font-bold text-gray-900">Kelola Testimoni</h1>
             <p className="mt-1 text-gray-600">
-              Kelola screenshot ulasan pelanggan. Gambar akan dikompres ke rasio 4:5 (1080x1350px) WebP &lt; 150KB.
+              Kelola screenshot ulasan pelanggan. Gambar akan dikompres ke rasio 4:5 (1080x1350px) WebP maks. 150KB.
             </p>
           </div>
           <button
@@ -569,7 +569,7 @@ export default function TestimoniContent({ initialTestimonials }: TestimoniConte
                       ) : formData.image_url ? (
                         'Ganti Gambar'
                       ) : (
-                        'Pilih Gambar (akan dikompres ke 4:5, 1080x1350px, WebP &lt; 150KB)'
+                        'Pilih Gambar (akan dikompres ke 4:5, 1080x1350px, WebP maks. 150KB)'
                       )}
                     </label>
                     {imageUploading && (
@@ -589,7 +589,7 @@ export default function TestimoniContent({ initialTestimonials }: TestimoniConte
                       <li>Crop hanya bagian <strong>chat/bubble ulasan</strong>, hilangkan header aplikasi dan tombol navigasi</li>
                       <li>Tutup <strong>nomor telepon/identitas pribadi</strong> pelanggan sebelum upload</li>
                       <li>Pastikan sudah mendapat <strong>izin pelanggan</strong> untuk mempublikasikan ulasan</li>
-                      <li>Rasio terkunci <strong>4:5</strong> (1080x1350px), hasil kompres WebP di bawah 150KB</li>
+                      <li>Rasio terkunci <strong>4:5</strong> (1080x1350px), hasil kompres WebP maks. 150KB</li>
                     </ul>
                   </div>
                 </div>

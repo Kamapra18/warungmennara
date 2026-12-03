@@ -2,6 +2,7 @@ import { MapPin } from "lucide-react";
 
 import {
   buildDirectionsUrl,
+  buildDirectionsUrlFromAddress,
   buildEmbedUrl,
   buildEmbedUrlFromAddress,
   parseCoordinates,
@@ -29,6 +30,7 @@ export const ContactMap = ({ address, coordinates }: ContactMapProps) => {
     }
   } else if (address && address.trim()) {
     embedUrl = buildEmbedUrlFromAddress(address);
+    directionsUrl = buildDirectionsUrlFromAddress(address);
   }
 
   return (
@@ -62,16 +64,6 @@ export const ContactMap = ({ address, coordinates }: ContactMapProps) => {
               Petunjuk arah
             </Button>
           ) : null}
-          <Button
-            href={buildEmbedUrlFromAddress(address || '')}
-            target="_blank"
-            rel="noopener"
-            variant="secondary"
-            className="min-h-11"
-          >
-            <MapPin className="h-4 w-4" aria-hidden="true" />
-            Buka di Google Maps
-          </Button>
         </div>
       </div>
     </div>

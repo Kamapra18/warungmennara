@@ -148,3 +148,7 @@ export function buildDirectionsUrl(lat: number, lng: number): string {
 export function buildEmbedUrlFromAddress(address: string): string {
   return `https://www.google.com/maps?q=${encodeURIComponent(address)}&output=embed`;
 }
+
+export function buildDirectionsUrlFromAddress(address: string): string {
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`;
+}

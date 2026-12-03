@@ -1,7 +1,6 @@
+import { BUSINESS_HOURS, BUSINESS_INFO } from '@/lib/business';
 import type { FaqCategory, FaqGroups, SiteSettings } from '@/lib/types';
 
-const SITE_URL = 'https://warungmennara.vercel.app';
-const BUSINESS_NAME = 'Warung Mennara';
 const FAQ_CATEGORIES: FaqCategory[] = ['Produk', 'Pengiriman', 'Pembayaran'];
 const GEO_COORDINATES = {
   latitude: -8.643746787867133,
@@ -11,15 +10,6 @@ const GEO_COORDINATES = {
 interface StructuredDataProps {
   settings: SiteSettings;
   faqGroups: FaqGroups;
-}
-
-function normalizeTelephone(value: string): string | undefined {
-  const digits = value.replace(/[^\d+]/g, '');
-  if (!digits) return undefined;
-  if (digits.startsWith('+')) return digits;
-  if (digits.startsWith('0')) return `+62${digits.slice(1)}`;
-  if (digits.startsWith('62')) return `+${digits}`;
-  return `+${digits}`;
 }
 
 function isHttpUrl(value: string): boolean {
@@ -38,11 +28,16 @@ function buildPostalAddress(address: string) {
     .filter(Boolean);
 
   if (parts.length >= 3) {
+    const regionPart = parts[parts.length - 1];
+    const postalMatch = regionPart.match(/^(.*?)\s+(\d{5})$/);
+    const addressRegion = postalMatch?.[1].trim() || regionPart;
+
     return {
       '@type': 'PostalAddress',
       streetAddress: parts.slice(0, -2).join(', '),
       addressLocality: parts[parts.length - 2],
-      addressRegion: parts[parts.length - 1],
+      addressRegion,
+      ...(postalMatch ? { postalCode: postalMatch[2] } : {}),
       addressCountry: 'ID',
     };
   }
@@ -52,6 +47,37 @@ function buildPostalAddress(address: string) {
     streetAddress: address,
     addressCountry: 'ID',
   };
+}
+
+function buildOpeningHoursSpecification() {
+  const grouped = new Map<
+    string,
+    { opens: string; closes: string; days: string[] }
+  >();
+
+  for (const hour of BUSINESS_HOURS) {
+    if (!hour.opens || !hour.closes) continue;
+
+    const key = `${hour.opens}-${hour.closes}`;
+    const group = grouped.get(key);
+
+    if (group) {
+      group.days.push(hour.dayOfWeek);
+    } else {
+      grouped.set(key, {
+        opens: hour.opens,
+        closes: hour.closes,
+        days: [hour.dayOfWeek],
+      });
+    }
+  }
+
+  return Array.from(grouped.values()).map(({ opens, closes, days }) => ({
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: days,
+    opens,
+    closes,
+  }));
 }
 
 function serializeJsonLd(value: unknown): string {
@@ -94,8 +120,6 @@ function buildFaqQuestions(faqGroups: FaqGroups) {
 }
 
 export default function StructuredData({ settings, faqGroups }: StructuredDataProps) {
-  const telephone = normalizeTelephone(settings.phone || settings.wa_number || '');
-  const address = (settings.address || '').trim();
   const sameAs = [
     settings.instagram_url,
     settings.tiktok_url,
@@ -106,16 +130,17 @@ export default function StructuredData({ settings, faqGroups }: StructuredDataPr
   const businessSchema = {
     '@context': 'https://schema.org',
     '@type': 'FoodEstablishment',
-    '@id': `${SITE_URL}/#business`,
-    name: BUSINESS_NAME,
-    url: SITE_URL,
-    image: `${SITE_URL}/og-image.png`,
-    ...(telephone ? { telephone } : {}),
-    ...(address ? { address: buildPostalAddress(address) } : {}),
+    '@id': `${BUSINESS_INFO.website}/#business`,
+    name: BUSINESS_INFO.name,
+    url: BUSINESS_INFO.website,
+    image: `${BUSINESS_INFO.website}/og-image.png`,
+    telephone: BUSINESS_INFO.phoneTel,
+    address: buildPostalAddress(BUSINESS_INFO.address),
     geo: {
       '@type': 'GeoCoordinates',
       ...GEO_COORDINATES,
     },
+    openingHoursSpecification: buildOpeningHoursSpecification(),
     ...(sameAs.length > 0 ? { sameAs } : {}),
   };
 
@@ -124,7 +149,7 @@ export default function StructuredData({ settings, faqGroups }: StructuredDataPr
       ? {
           '@context': 'https://schema.org',
           '@type': 'FAQPage',
-          '@id': `${SITE_URL}/#faq`,
+          '@id': `${BUSINESS_INFO.website}/#faq`,
           mainEntity: questions,
         }
       : null;

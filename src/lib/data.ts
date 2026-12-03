@@ -25,8 +25,8 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   faq_title: 'FAQ',
   contact_title: 'Get in touch',
   address:
-    'Jl. Batur Sari II No.61, Padangsambian Kaja, Kec. Denpasar Bar., Kota Denpasar, Bali',
-  phone: '+62 812-3773-5005',
+    'Jl. Batur Sari II No.61, Padangsambian Kaja, Kec. Denpasar Barat, Kota Denpasar, Bali 80118',
+  phone: '0812-3773-5005',
   wa_message_template: 'Halo, saya mau pesan {nama_produk}',
   wa_number: '6281237735005',
   email: 'warung.men.nara2024@gmail.com',

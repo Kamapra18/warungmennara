@@ -1,3 +1,9 @@
+import { MapPin } from "lucide-react";
+
+import { buildMapsSearchUrlFromAddress } from "@/lib/maps";
+
+import { Button } from "../ui/Button";
+
 interface ContactMapProps {
   address?: string;
 }
@@ -15,6 +21,7 @@ export const ContactMap = ({ address }: ContactMapProps) => {
   // If no API key is available, we fall back to the old embed URL.
   // The fallback URL contains the specific place ID for Warung Mennara.
   const finalEmbedUrl = embedUrl.endsWith("key=") ? fallbackEmbedUrl : embedUrl;
+  const mapsUrl = address ? buildMapsSearchUrlFromAddress(address) : "";
 
   return (
     <div className="bg-sand py-10 px-4 flex justify-center">
@@ -31,6 +38,14 @@ export const ContactMap = ({ address }: ContactMapProps) => {
             title="Lokasi Warung Mennara di Google Maps"
           />
         </div>
+        {mapsUrl ? (
+          <div className="mt-4 flex justify-center">
+            <Button href={mapsUrl} target="_blank" variant="secondary">
+              <MapPin className="h-4 w-4" aria-hidden="true" />
+              Buka di Google Maps
+            </Button>
+          </div>
+        ) : null}
       </div>
     </div>
   );

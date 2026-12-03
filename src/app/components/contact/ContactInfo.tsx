@@ -3,11 +3,12 @@ import { MapPin, Phone, Mail, MessageSquare } from "lucide-react";
 interface ContactInfoProps {
   address?: string;
   phone?: string;
+  phoneHref?: string;
   email?: string;
   waLink?: string;
 }
 
-export const ContactInfo = ({ address, phone, email, waLink }: ContactInfoProps) => {
+export const ContactInfo = ({ address, phone, phoneHref, email, waLink }: ContactInfoProps) => {
   return (
     <div className="space-y-6">
       {address && (
@@ -28,7 +29,10 @@ export const ContactInfo = ({ address, phone, email, waLink }: ContactInfoProps)
           </div>
           <div>
             <p className="font-bold text-espresso">No Telp</p>
-            <a href={`tel:${phone.replace(/\D/g, "")}`} className="text-ink-soft hover:text-gold transition-colors">
+            <a
+              href={phoneHref || `tel:${phone.replace(/\D/g, "")}`}
+              className="text-ink-soft hover:text-gold transition-colors"
+            >
               {phone}
             </a>
           </div>

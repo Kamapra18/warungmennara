@@ -1,3 +1,5 @@
+import type { Metadata } from 'next';
+
 import { ContactSection } from './components/contact/ContactSection';
 import Footer from './components/Footer';
 import Hero from './components/hero/Hero';
@@ -11,6 +13,12 @@ import WhatsAppFloatingButton from './components/wa';
 import { getSiteSettings } from '@/lib/data';
 
 export const revalidate = 3600;
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: '/',
+  },
+};
 
 export default async function HomePage() {
   const settings = await getSiteSettings();

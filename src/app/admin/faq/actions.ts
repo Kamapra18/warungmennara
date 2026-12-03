@@ -52,6 +52,7 @@ export async function getAdminFaqs(): Promise<FaqsListResult> {
   const { data, error } = await supabase
     .from('faqs')
     .select('*')
+    .order('category', { ascending: true })
     .order('sort_order', { ascending: true });
 
   if (error) {

@@ -187,11 +187,15 @@ export default function FaqContent({ initialFaqs }: FaqContentProps) {
   };
 
   const handleReorder = async (faqId: string, direction: 'up' | 'down') => {
-    const currentIndex = faqs.findIndex((f) => f.id === faqId);
+    const currentFaq = faqs.find((f) => f.id === faqId);
+    if (!currentFaq) return;
+
+    const sameCategory = faqs.filter((f) => f.category === currentFaq.category);
+    const currentIndex = sameCategory.findIndex((f) => f.id === faqId);
     if (direction === 'up' && currentIndex > 0) {
       const updates = [
-        { id: faqs[currentIndex].id, sort_order: faqs[currentIndex - 1].sort_order },
-        { id: faqs[currentIndex - 1].id, sort_order: faqs[currentIndex].sort_order },
+        { id: sameCategory[currentIndex].id, sort_order: sameCategory[currentIndex - 1].sort_order },
+        { id: sameCategory[currentIndex - 1].id, sort_order: sameCategory[currentIndex].sort_order },
       ];
       try {
         const result = await updateFaqSortOrder(updates);
@@ -203,10 +207,10 @@ export default function FaqContent({ initialFaqs }: FaqContentProps) {
       } catch (error) {
         showToast('error', error instanceof Error ? error.message : 'Terjadi kesalahan');
       }
-    } else if (direction === 'down' && currentIndex < faqs.length - 1) {
+    } else if (direction === 'down' && currentIndex < sameCategory.length - 1) {
       const updates = [
-        { id: faqs[currentIndex].id, sort_order: faqs[currentIndex + 1].sort_order },
-        { id: faqs[currentIndex + 1].id, sort_order: faqs[currentIndex].sort_order },
+        { id: sameCategory[currentIndex].id, sort_order: sameCategory[currentIndex + 1].sort_order },
+        { id: sameCategory[currentIndex + 1].id, sort_order: sameCategory[currentIndex].sort_order },
       ];
       try {
         const result = await updateFaqSortOrder(updates);
@@ -321,8 +325,11 @@ export default function FaqContent({ initialFaqs }: FaqContentProps) {
                     </td>
                   </tr>
                 ) : (
-                  filteredFaqs.map((faq, rowIndex) => (
-                    <tr key={faq.id} className="hover:bg-gray-50">
+                  filteredFaqs.map((faq, rowIndex) => {
+                    const catFaqs = filteredFaqs.filter((f) => f.category === faq.category);
+                    const catIndex = catFaqs.findIndex((f) => f.id === faq.id);
+                    return (
+                      <tr key={faq.id} className="hover:bg-gray-50">
                       <td className="px-4 py-4">
                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getCategoryColor(faq.category)}`}>
                           <Tag className="h-3 w-3 mr-1" />
@@ -352,14 +359,14 @@ export default function FaqContent({ initialFaqs }: FaqContentProps) {
                           <span className="text-sm text-gray-900 font-medium">{faq.sort_order}</span>
                           <button
                             onClick={() => handleReorder(faq.id, 'up')}
-                            disabled={actionLoading !== null || rowIndex === 0}
+                            disabled={actionLoading !== null || catIndex === 0}
                             className="p-1 text-gray-400 hover:text-gray-600 disabled:opacity-50"
                           >
                             <ChevronLeft className="h-4 w-4" />
                           </button>
                           <button
                             onClick={() => handleReorder(faq.id, 'down')}
-                            disabled={actionLoading !== null || rowIndex === filteredFaqs.length - 1}
+                            disabled={actionLoading !== null || catIndex === catFaqs.length - 1}
                             className="p-1 text-gray-400 hover:text-gray-600 disabled:opacity-50"
                           >
                             <ChevronRight className="h-4 w-4" />
@@ -387,7 +394,7 @@ export default function FaqContent({ initialFaqs }: FaqContentProps) {
                         </div>
                       </td>
                     </tr>
-                  ))
+                  )})
                 )}
               </tbody>
             </table>

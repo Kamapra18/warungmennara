@@ -33,7 +33,9 @@ export default function Lightbox({
   const showNavigation = total > 1;
 
   useEffect(() => {
-    if (isOpen && dialogRef.current) {
+    const dialog = dialogRef.current;
+
+    if (isOpen && dialog) {
       // Store trigger element for focus return
       triggerRef.current = document.activeElement as HTMLElement;
 
@@ -55,14 +57,14 @@ export default function Lightbox({
       document.body.style.scrollbarGutter = "stable";
 
       // Show modal
-      dialogRef.current.showModal();
+      dialog.showModal();
 
       // Focus management - focus close button initially
-      const closeBtn = dialogRef.current.querySelector('[aria-label="Tutup lightbox"]') as HTMLElement;
+      const closeBtn = dialog.querySelector('[aria-label="Tutup lightbox"]') as HTMLElement;
       closeBtn?.focus();
-    } else if (!isOpen && dialogRef.current) {
+    } else if (!isOpen && dialog) {
       // Hide modal
-      dialogRef.current.close();
+      dialog.close();
 
       // Restore body scroll
       document.body.style.overflow = "";
@@ -84,8 +86,6 @@ export default function Lightbox({
     }
 
     return () => {
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-      const dialog = dialogRef.current;
       if (dialog?.open) {
         document.body.style.overflow = "";
         document.body.style.paddingRight = "";

@@ -30,8 +30,7 @@ export default async function FaqPage() {
   const { data: faqs, error } = await supabase
     .from('faqs')
     .select('*')
-    .order('sort_order', { ascending: true })
-    .order('created_at', { ascending: false });
+    .order('sort_order', { ascending: true });
 
   if (error) {
     console.error('[admin/faq] Gagal mengambil FAQ:', error);

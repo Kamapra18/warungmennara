@@ -17,11 +17,8 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="id">
-      <head />
-      <body className="bg-gray-50 min-h-screen antialiased">
-        {children}
-      </body>
-    </html>
+    <div className="bg-gray-50 min-h-screen antialiased">
+      {children}
+    </div>
   );
 }

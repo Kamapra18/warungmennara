@@ -1,14 +1,17 @@
-import { DEFAULT_SITE_SETTINGS, getFaqs, getSiteSettings } from '@/lib/data';
-import type { FaqCategory } from '@/lib/types';
+import { DEFAULT_SITE_SETTINGS } from '@/lib/data';
+import type { FaqCategory, FaqGroups, SiteSettings } from '@/lib/types';
 
 import { LabelFrame } from '../ui/LabelFrame';
 import FaqTabs, { type FaqGroup } from './FaqTabs';
 
 const FAQ_CATEGORIES: FaqCategory[] = ['Produk', 'Pengiriman', 'Pembayaran'];
 
-export default async function FaqSection() {
-  const [faqGroups, settings] = await Promise.all([getFaqs(), getSiteSettings()]);
+interface FaqSectionProps {
+  settings: SiteSettings;
+  faqGroups: FaqGroups;
+}
 
+export default function FaqSection({ settings, faqGroups }: FaqSectionProps) {
   const groups: FaqGroup[] = FAQ_CATEGORIES.map((category) => ({
     category,
     items: faqGroups[category],

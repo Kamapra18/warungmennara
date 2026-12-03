@@ -1,6 +1,7 @@
 import { ContactSection } from './components/contact/ContactSection';
 import Footer from './components/Footer';
 import Hero from './components/hero/Hero';
+import HeroMenuDivider from './components/hero/HeroMenuDivider';
 import Navbar from './components/navbar/Navbar';
 import FaqSection from './components/faq/FaqSection';
 import MenuSection from './components/menu/MenuSection';
@@ -26,6 +27,7 @@ export default async function HomePage() {
         logoUrl={logoUrl}
         waNumber={settings.wa_number}
       />
+      <HeroMenuDivider />
       <MenuSection settings={settings} />
       <TestimoniSection />
       <FaqSection />

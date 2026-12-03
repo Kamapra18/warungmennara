@@ -307,7 +307,7 @@ export default function Hero({ title, subtitle, imageUrl, logoUrl, waNumber }: H
     <section
       ref={sectionRef}
       id="home"
-      className="relative isolate overflow-hidden bg-sand px-4 pb-16 pt-8 md:px-6 md:pb-24 md:pt-12"
+      className="relative isolate overflow-hidden bg-sand px-4 pb-20 pt-8 md:px-6 md:pb-28 md:pt-12"
     >
       <div
         aria-hidden="true"

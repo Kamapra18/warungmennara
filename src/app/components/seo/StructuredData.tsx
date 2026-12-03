@@ -1,11 +1,8 @@
 import { BUSINESS_HOURS, BUSINESS_INFO } from '@/lib/business';
 import type { FaqCategory, FaqGroups, SiteSettings } from '@/lib/types';
+import { parseCoordinates } from '@/lib/maps';
 
 const FAQ_CATEGORIES: FaqCategory[] = ['Produk', 'Pengiriman', 'Pembayaran'];
-const GEO_COORDINATES = {
-  latitude: -8.643746787867133,
-  longitude: 115.18483120934835,
-};
 
 interface StructuredDataProps {
   settings: SiteSettings;
@@ -127,22 +124,32 @@ export default function StructuredData({ settings, faqGroups }: StructuredDataPr
   ].filter(isHttpUrl);
   const questions = buildFaqQuestions(faqGroups);
 
-  const businessSchema = {
+  const businessSchema: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'FoodEstablishment',
     '@id': `${BUSINESS_INFO.website}/#business`,
     name: BUSINESS_INFO.name,
     url: BUSINESS_INFO.website,
     image: `${BUSINESS_INFO.website}/og-image.png`,
-    telephone: BUSINESS_INFO.phoneTel,
-    address: buildPostalAddress(BUSINESS_INFO.address),
-    geo: {
-      '@type': 'GeoCoordinates',
-      ...GEO_COORDINATES,
-    },
     openingHoursSpecification: buildOpeningHoursSpecification(),
     ...(sameAs.length > 0 ? { sameAs } : {}),
   };
+
+  if (settings.address) {
+    businessSchema.address = buildPostalAddress(settings.address);
+  }
+  if (settings.phone) {
+    businessSchema.telephone = settings.phone;
+  }
+
+  const parsed = parseCoordinates(settings.map_coordinates ?? '');
+  if (parsed.valid && parsed.coords) {
+    businessSchema.geo = {
+      '@type': 'GeoCoordinates',
+      latitude: parsed.coords.lat,
+      longitude: parsed.coords.lng,
+    };
+  }
 
   const faqSchema =
     questions.length > 0

@@ -12,7 +12,7 @@ interface ContactSectionProps {
 }
 
 export const ContactSection = ({ settings }: ContactSectionProps) => {
-  const { contact_title, wa_number, email } = settings;
+  const { contact_title, wa_number, email, address, phone } = settings;
 
   const waLink = wa_number ? `https://wa.me/${wa_number.replace(/\D/g, "")}` : "";
 
@@ -30,9 +30,9 @@ export const ContactSection = ({ settings }: ContactSectionProps) => {
               <p className="text-ink-soft">Hubungi kami langsung di sini:</p>
             </div>
             <ContactInfo
-              address={BUSINESS_INFO.address}
-              phone={BUSINESS_INFO.phoneDisplay}
-              phoneHref={`tel:${BUSINESS_INFO.phoneTel}`}
+              address={address}
+              phone={phone}
+              phoneHref={phone ? `tel:${phone.replace(/\D/g, "")}` : undefined}
               email={email}
               waLink={waLink}
             />

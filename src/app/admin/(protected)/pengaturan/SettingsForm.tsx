@@ -1,16 +1,25 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { saveSiteSettings } from '@/app/admin/pengaturan/actions';
 import { uploadImage, deleteImage, type UploadFolder } from '@/lib/upload';
+import { parseCoordinates, buildEmbedUrl, buildMapsSearchUrl } from '@/lib/maps';
 import Image from 'next/image';
+
+function buildEmbedUrlFromAddress(address: string): string {
+  return `https://www.google.com/maps?q=${encodeURIComponent(address)}&z=16&output=embed`;
+}
+
+function buildMapsSearchUrlFromAddress(address: string): string {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+}
 
 interface SiteSetting {
   key: string;
   value: string | null;
   label: string | null;
-  type: 'text' | 'textarea' | 'image' | 'url';
+  type: 'text' | 'textarea' | 'image' | 'url' | 'map_coordinates';
   group_name: string;
   sort_order: number;
 }
@@ -49,6 +58,42 @@ export default function SettingsForm({ initialSettings }: SettingsFormProps) {
   const [uploadProgress, setUploadProgress] = useState<Record<string, number>>({});
   const fileInputRefs = useRef<Record<string, HTMLInputElement>>({});
   const previousImageUrls = useRef<Record<string, string>>({});
+  const [mapPreviewUrl, setMapPreviewUrl] = useState<string>('');
+  const [mapPreviewError, setMapPreviewError] = useState<string | null>(null);
+  const mapDebounceRef = useRef<NodeJS.Timeout | null>(null);
+  const mapAddressRef = useRef<string>('');
+
+  const updateMapPreview = useCallback((value: string) => {
+    if (mapDebounceRef.current) {
+      clearTimeout(mapDebounceRef.current);
+    }
+    mapDebounceRef.current = setTimeout(() => {
+      const result = parseCoordinates(value);
+      if (result.valid && result.coords) {
+        setMapPreviewUrl(buildEmbedUrl(result.coords.lat, result.coords.lng));
+        setMapPreviewError(null);
+      } else if (!value.trim()) {
+        const address = mapAddressRef.current;
+        if (address) {
+          setMapPreviewUrl(buildEmbedUrlFromAddress(address));
+        } else {
+          setMapPreviewUrl('');
+        }
+        setMapPreviewError(null);
+      } else {
+        setMapPreviewUrl('');
+        setMapPreviewError(result.error ?? 'Koordinat tidak valid');
+      }
+    }, 600);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (mapDebounceRef.current) {
+        clearTimeout(mapDebounceRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const initial: Record<string, string> = {};
@@ -67,7 +112,17 @@ export default function SettingsForm({ initialSettings }: SettingsFormProps) {
     setSettings(initial);
     setImagePreviews(previews);
     previousImageUrls.current = previous;
-  }, [initialSettings]);
+
+    // Initialize map preview with existing value
+    const mapValue = initial['map_coordinates'] ?? '';
+    if (mapValue) {
+      updateMapPreview(mapValue);
+    }
+
+    // Track address field for fallback preview
+    const addressValue = initial['address'] ?? '';
+    mapAddressRef.current = addressValue;
+  }, [initialSettings, updateMapPreview]);
 
   const handleChange = (key: string, value: string) => {
     setSettings((prev) => ({ ...prev, [key]: value }));
@@ -76,6 +131,20 @@ export default function SettingsForm({ initialSettings }: SettingsFormProps) {
       delete newErrors[key];
       return newErrors;
     });
+
+    // Track address field for fallback preview
+    if (key === 'address') {
+      mapAddressRef.current = value;
+      // If map_coordinates is empty, update preview
+      if (!settings['map_coordinates']?.trim()) {
+        updateMapPreview('');
+      }
+    }
+
+    // Trigger map preview update for map_coordinates field
+    if (key === 'map_coordinates') {
+      updateMapPreview(value);
+    }
   };
 
   const validateField = (key: string, value: string): string | null => {
@@ -99,6 +168,13 @@ export default function SettingsForm({ initialSettings }: SettingsFormProps) {
       }
       if (!value.startsWith('62')) {
         return 'Format nomor WhatsApp: 62xxxxxxxxxx (contoh: 628123456789)';
+      }
+    }
+
+    if (key === 'map_coordinates' && value) {
+      const result = parseCoordinates(value);
+      if (!result.valid) {
+        return result.error ?? 'Koordinat tidak valid';
       }
     }
 
@@ -272,6 +348,10 @@ export default function SettingsForm({ initialSettings }: SettingsFormProps) {
                     fileInputRef={(ref) => {
                       fileInputRefs.current[setting.key] = ref!;
                     }}
+                    mapPreviewUrl={setting.key === 'map_coordinates' ? mapPreviewUrl : undefined}
+                    mapPreviewError={setting.key === 'map_coordinates' ? mapPreviewError : undefined}
+                    allSettings={settings}
+                    mapAddressRef={mapAddressRef}
                   />
                 ))}
               </div>
@@ -313,6 +393,10 @@ interface SettingFieldProps {
   uploading?: boolean;
   uploadProgress?: number;
   fileInputRef: (ref: HTMLInputElement | null) => void;
+  mapPreviewUrl?: string;
+  mapPreviewError?: string | null;
+  allSettings?: Record<string, string>;
+  mapAddressRef?: React.RefObject<string>;
 }
 
 function SettingField({
@@ -327,6 +411,10 @@ function SettingField({
   uploading,
   uploadProgress,
   fileInputRef,
+  mapPreviewUrl,
+  mapPreviewError,
+  allSettings,
+  mapAddressRef,
 }: SettingFieldProps) {
   const { key, label, type } = setting;
 
@@ -395,14 +483,24 @@ function SettingField({
               {uploading ? 'Mengupload...' : preview ? 'Ganti Gambar' : 'Pilih Gambar'}
             </label>
             {preview && (
-              <button
-                type="button"
-                onClick={() => onRemoveImage(key)}
-                disabled={uploading}
-                className="w-full px-4 py-2 text-sm text-red-600 border border-red-300 rounded-md hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 disabled:opacity-50"
-              >
-                Hapus Gambar
-              </button>
+              <div className="flex gap-3">
+                <button
+                  type="button"
+                  onClick={() => onImageSelect(key, { currentTarget: { files: [] } } as unknown as React.ChangeEvent<HTMLInputElement>)}
+                  disabled={uploading}
+                  className="flex-1 px-4 py-3 text-sm font-medium text-blue-600 bg-white border border-blue-300 rounded-md hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 min-h-[44px]"
+                >
+                  Ganti Gambar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onRemoveImage(key)}
+                  disabled={uploading}
+                  className="flex-1 px-4 py-3 text-sm font-medium text-red-600 border border-red-300 rounded-md hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 disabled:opacity-50 min-h-[44px]"
+                >
+                  Hapus Gambar
+                </button>
+              </div>
             )}
             {setting.key === 'hero_image_url' && !preview && (
               <p className="text-xs text-gray-500">
@@ -432,6 +530,106 @@ function SettingField({
               placeholder={`https://example.com/${label?.toLowerCase()}`}
             />
             <p className="text-xs text-gray-500">Format: https://...</p>
+          </div>
+        );
+      case 'map_coordinates':
+        return (
+          <div className="space-y-3">
+            <input
+              type="text"
+              id={key}
+              name={key}
+              value={value}
+              onChange={(e) => onChange(key, e.target.value)}
+              onBlur={() => onBlur(key)}
+              className={`w-full px-4 py-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                error ? 'border-red-300 text-red-900 placeholder-red-300' : 'border-gray-300'
+              }`}
+              placeholder="-8.643752, 115.187412"
+              aria-invalid={!!error}
+              aria-describedby={error ? `${key}-error` : undefined}
+            />
+            <div className="space-y-2 text-xs text-gray-600">
+              <p>
+                Isi dengan koordinat lokasi usaha, format: lintang, bujur. Contoh: -8.643752, 115.187412 (angka pertama adalah lintang, angka kedua adalah bujur).
+              </p>
+              <ol className="list-decimal list-inside space-y-1 pl-2">
+                <li>Buka Google Maps dan cari lokasi usaha.</li>
+                <li>Klik kanan pada titik lokasi di peta (di HP: tekan lama).</li>
+                <li>Klik angka koordinat paling atas untuk menyalinnya.</li>
+                <li>Tempel di kolom ini, lalu klik Simpan.</li>
+              </ol>
+              <p>
+                Boleh juga menempel tautan Google Maps yang panjang. Tautan pendek (maps.app.goo.gl) dan kode sematan (iframe) tidak bisa dipakai. Kosongkan kolom ini jika ingin peta mengikuti alamat.
+              </p>
+            </div>
+            {mapPreviewUrl && (
+              <div className="space-y-2">
+                <iframe
+                  src={mapPreviewUrl}
+                  width="100%"
+                  height={220}
+                  style={{ border: 0 }}
+                  loading="lazy"
+                  title={`Pratinjau peta untuk ${label}`}
+                  allowFullScreen
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+                {mapPreviewError ? null : (
+                  <div className="flex items-center gap-2">
+                    {allSettings && allSettings[key] && (() => {
+                      const result = parseCoordinates(allSettings[key]);
+                      if (result.valid && result.coords) {
+                        return (
+                          <a
+                            href={buildMapsSearchUrl(result.coords.lat, result.coords.lng)}
+                            target="_blank"
+                            rel="noopener"
+                            className="text-sm text-blue-600 hover:text-blue-700 underline"
+                          >
+                            Buka di Google Maps
+                          </a>
+                        );
+                      }
+                      return null;
+                    })()}
+                    {!value.trim() && mapAddressRef?.current && (
+                      <a
+                        href={buildMapsSearchUrlFromAddress(mapAddressRef.current)}
+                        target="_blank"
+                        rel="noopener"
+                        className="text-sm text-blue-600 hover:text-blue-700 underline"
+                      >
+                        Buka di Google Maps (berdasarkan alamat)
+                      </a>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+            {!mapPreviewUrl && !value.trim() && mapAddressRef?.current && (
+              <div className="space-y-2">
+                <iframe
+                  src={buildEmbedUrlFromAddress(mapAddressRef.current)}
+                  width="100%"
+                  height={220}
+                  style={{ border: 0 }}
+                  loading="lazy"
+                  title={`Pratinjau peta berdasarkan alamat untuk ${label}`}
+                  allowFullScreen
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+                <a
+                  href={buildMapsSearchUrlFromAddress(mapAddressRef.current)}
+                  target="_blank"
+                  rel="noopener"
+                  className="text-sm text-blue-600 hover:text-blue-700 underline"
+                >
+                  Buka di Google Maps (berdasarkan alamat)
+                </a>
+              </div>
+            )}
+            {error && <p id={`${key}-error`} className="text-sm text-red-600" role="alert">{error}</p>}
           </div>
         );
       default:

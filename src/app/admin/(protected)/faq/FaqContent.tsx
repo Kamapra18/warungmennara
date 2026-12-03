@@ -325,7 +325,7 @@ export default function FaqContent({ initialFaqs }: FaqContentProps) {
                     </td>
                   </tr>
                 ) : (
-                  filteredFaqs.map((faq, rowIndex) => {
+                  filteredFaqs.map((faq) => {
                     const catFaqs = filteredFaqs.filter((f) => f.category === faq.category);
                     const catIndex = catFaqs.findIndex((f) => f.id === faq.id);
                     return (

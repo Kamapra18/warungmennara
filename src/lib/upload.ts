@@ -181,7 +181,6 @@ export async function uploadImage(
 
 export async function deleteImage(url: string): Promise<void> {
   if (!isSupabaseStorageUrl(url)) {
-    console.log('[upload] Melewati hapus file non-Supabase:', url);
     return;
   }
 

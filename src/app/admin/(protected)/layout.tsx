@@ -29,15 +29,11 @@ export default async function ProtectedLayout({
     redirect('/admin/login');
   }
 
-  console.log('[admin/auth] Checking admin status for user:', user.id, user.email);
-
   const { data: adminData, error: adminError } = await supabase
     .from('admins')
     .select('user_id')
     .eq('user_id', user.id)
     .maybeSingle();
-
-  console.log('[admin/auth] Query result:', { adminData, adminError });
 
   if (adminError) {
     console.error('[admin/auth] Database error:', adminError);

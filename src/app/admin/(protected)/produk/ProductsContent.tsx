@@ -549,15 +549,20 @@ export default function ProductsContent({ initialProducts }: ProductsContentProp
                       </td>
                       <td className="px-4 py-4">
                         <div className="text-sm text-gray-900">
-                          {formatRupiah(product.price_min ?? 0)}
-                          {product.price_max !== null && product.price_max !== product.price_min && (
-                            <span className="text-gray-500 mx-1">–</span>
-                          )}
-                          {product.price_max !== null && product.price_max !== product.price_min && (
-                            <span>{formatRupiah(product.price_max)}</span>
-                          )}
-                          {product.card_note && (
-                            <div className="text-xs text-gray-500 mt-1">{product.card_note}</div>
+                          {product.price_min != null && product.price_min > 0 ? (
+                            <>
+                              {formatRupiah(product.price_min)}
+                              {product.price_max !== null && product.price_max !== product.price_min && (
+                                <span className="text-gray-500 mx-1">–</span>
+                              )}
+                              {product.price_max !== null && product.price_max !== product.price_min && (
+                                <span>{formatRupiah(product.price_max)}</span>
+                              )}
+                            </>
+                          ) : product.card_note ? (
+                            <span className="text-gray-500">{product.card_note}</span>
+                          ) : (
+                            <span className="text-gray-400">-</span>
                           )}
                         </div>
                       </td>
@@ -678,7 +683,7 @@ export default function ProductsContent({ initialProducts }: ProductsContentProp
                 <div className="grid gap-4 md:grid-cols-3">
                   <div>
                     <label htmlFor="price_min" className="block text-sm font-medium text-gray-700 mb-1">
-                      Harga Minimum <span className="text-red-500">*</span>
+                      Harga Minimum
                     </label>
                     <input
                       type="number"

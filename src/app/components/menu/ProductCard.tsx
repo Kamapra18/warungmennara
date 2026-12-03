@@ -23,7 +23,7 @@ export default function ProductCard({ product, onOpen }: ProductCardProps) {
       <LabelFrame
         surface="paper"
         className="h-full border-brown transition-colors duration-200 group-hover:border-espresso group-focus-within:border-espresso motion-reduce:transition-none"
-        innerClassName="flex h-full flex-col border-brown p-2 transition-colors duration-200 group-hover:border-espresso group-focus-within:border-espresso motion-reduce:transition-none"
+        innerClassName="flex h-full flex-col border-brown p-3 transition-colors duration-200 group-hover:border-espresso group-focus-within:border-espresso motion-reduce:transition-none sm:p-4"
       >
         <div className="relative aspect-square overflow-hidden rounded-md bg-cream">
           {product.thumbnail_url ? (
@@ -50,7 +50,7 @@ export default function ProductCard({ product, onOpen }: ProductCardProps) {
           ) : null}
         </div>
 
-        <div className="mt-3 flex flex-1 flex-col">
+        <div className="mt-4 flex flex-1 flex-col">
           <h3 className="font-heading text-xl leading-[1.05] tracking-[0.4px] text-espresso md:text-[22px]">
             {product.name}
           </h3>
@@ -62,29 +62,31 @@ export default function ProductCard({ product, onOpen }: ProductCardProps) {
           ) : null}
 
           {variantCount > 0 ? (
-            <p className="mt-2 text-sm leading-snug text-ink-soft">
+            <p className="mt-3 text-sm leading-snug text-ink-soft">
               {variantCount} pilihan varian
             </p>
           ) : null}
 
           {numericPrice ? (
             <PriceRow
-              className="mt-3"
+              className="mt-4"
               label={<span className="hidden sm:inline">Harga</span>}
               value={numericPrice}
               labelClassName="text-sm"
               valueClassName="text-sm"
             />
           ) : note ? (
-            <p className="mt-3 text-sm leading-snug text-ink-soft">{note}</p>
+            <p className="mt-4 text-sm leading-snug text-ink-soft">{note}</p>
           ) : null}
 
-          <span
-            aria-hidden="true"
-            className="mt-auto inline-flex min-h-11 w-full items-center justify-center rounded-md bg-brown px-4 py-2.5 text-sm font-medium text-paper transition-colors duration-200 group-hover:bg-espresso motion-reduce:transition-none"
-          >
-            Order now
-          </span>
+          <div className="mt-auto pt-4">
+            <span
+              aria-hidden="true"
+              className="inline-flex min-h-11 w-full items-center justify-center rounded-md bg-brown px-4 py-2.5 text-sm font-medium text-paper transition-colors duration-200 group-hover:bg-espresso motion-reduce:transition-none"
+            >
+              Order now
+            </span>
+          </div>
         </div>
       </LabelFrame>
 

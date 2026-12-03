@@ -19,11 +19,15 @@ export default function MenuSection({ settings }: MenuSectionProps) {
     settings.wa_message_template || DEFAULT_SITE_SETTINGS.wa_message_template;
 
   return (
-    <section id="menu" className="scroll-mt-24 border-t border-line/70 bg-cream py-16 md:py-24">
+    <section
+      id="menu"
+      className="scroll-mt-24 border-t border-line/70 bg-cream pb-16 pt-20 md:pb-24 md:pt-28"
+    >
       <div className="mx-auto max-w-6xl px-4">
         <SectionHeader
           title={menuTitle}
           subtitle={menuSubtitle}
+          subtitleClassName="text-brown"
           className="mb-8 md:mb-10"
         />
 
@@ -74,11 +78,11 @@ function ProductGridSkeleton() {
     <div role="status" aria-label="Memuat menu">
       <div
         aria-hidden="true"
-        className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 xl:grid-cols-4"
+        className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 xl:grid-cols-4"
       >
         {Array.from({ length: 4 }).map((_, index) => (
           <div key={index} className="rounded-lg border-2 border-line bg-paper p-1">
-            <div className="rounded border border-dashed border-line p-2">
+            <div className="rounded border border-dashed border-line p-3 sm:p-4">
               <div className="aspect-square rounded-md bg-sand" />
               <div className="mt-3 h-5 w-3/4 rounded bg-sand" />
               <div className="mt-2 h-4 w-1/2 rounded bg-sand" />

@@ -53,7 +53,7 @@ export const ContactSection = ({ settings }: ContactSectionProps) => {
           </div>
         </LabelFrame>
 
-        <ContactMap address={BUSINESS_INFO.address} />
+        <ContactMap address={settings.address} coordinates={settings.map_coordinates} />
       </div>
     </section>
   );

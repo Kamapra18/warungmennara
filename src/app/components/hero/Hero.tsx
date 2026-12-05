@@ -498,10 +498,18 @@ export default function Hero({ title, subtitle, imageUrl, logoUrl, waNumber }: H
 
       <div className="relative z-10 mx-auto mt-8 flex max-w-[1120px] items-center justify-between border-t border-dashed border-brown/30 pt-4 text-[10px] uppercase tracking-[0.2em] text-ink-soft md:mt-2">
         <span>Warung Mennara</span>
-        <span className="flex items-center gap-2">
+        <a
+          href="#menu"
+          className="group -mr-2 flex min-h-11 items-center gap-2 rounded-md px-2 text-ink-soft transition-colors hover:text-brown focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+        >
           Menu
-          <span aria-hidden="true">↓</span>
-        </span>
+          <span
+            aria-hidden="true"
+            className="inline-block transition-transform duration-200 group-hover:translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
+          >
+            ↓
+          </span>
+        </a>
       </div>
     </section>
   );

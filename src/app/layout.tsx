@@ -1,52 +1,54 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Bebas_Neue, Lora } from "next/font/google";
+import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/react"; // ⬅️ Tambahkan ini
 import "./globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-const bebasNeue = Bebas_Neue({
+const bebasNeue = localFont({
+  src: "./fonts/BebasNeue-Regular-latin.woff2",
   weight: "400",
-  subsets: ["latin"],
-  variable: "--font-bebas",
+  style: "normal",
+  variable: "--font-bebas-neue",
 });
-const lora = Lora({ subsets: ["latin"], variable: "--font-lora" });
+const dmSans = localFont({
+  src: "./fonts/DMSans-Variable-latin.woff2",
+  weight: "400 500",
+  style: "normal",
+  variable: "--font-dm-sans",
+});
+
+const SITE_URL = "https://warungmennara.vercel.app";
 
 export const metadata: Metadata = {
   title: {
-    default: "Warung Mennara",
+    default: "Warung Mennara | Frozen Food Siap Masak di Denpasar, Bali",
     template: "%s | Warung Mennara",
   },
   description:
-    "Warung Mennara adalah tempat makan terbaik dengan cita rasa khas dan harga bersahabat.",
-  keywords: [
-    "warung",
-    "kuliner",
-    "makanan tradisional",
-    "urutan",
-    "enak",
-    "mennara",
-  ],
-  metadataBase: new URL("https://warungmennara.vercel.app"),
+    "Warung Mennara menyediakan frozen food siap masak di Denpasar, Bali. Lihat pilihan menu, lalu pesan langsung melalui WhatsApp.",
+  metadataBase: new URL(SITE_URL),
   openGraph: {
-    title: "Warung Mennara",
+    title: "Warung Mennara | Frozen Food Siap Masak di Denpasar",
     description:
-      "Kuliner tradisional dengan rasa khas, hanya di Warung Mennara.",
-    url: "https://warungmennara.vercel.app",
+      "Frozen food siap masak dari Warung Mennara, Denpasar, Bali. Lihat menu dan pesan langsung melalui WhatsApp.",
+    url: SITE_URL,
     siteName: "Warung Mennara",
     images: [
       {
-        url: "/Logo_Mennara_Fiks.png",
+        url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Warung Mennara",
+        alt: "Warung Mennara, frozen food siap masak di Denpasar, Bali",
       },
     ],
     locale: "id_ID",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Warung Mennara | Frozen Food Siap Masak di Denpasar",
+    description:
+      "Frozen food siap masak dari Warung Mennara, Denpasar, Bali. Lihat menu dan pesan langsung melalui WhatsApp.",
+    images: ["/og-image.png"],
   },
   icons: {
     icon: "/favicon.png",
@@ -72,14 +74,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="id">
       <head />
       <body
         className={`
-        ${geistSans.variable} 
-        ${geistMono.variable} 
-        ${bebasNeue.variable} 
-        ${lora.variable} 
+        ${bebasNeue.variable}
+        ${dmSans.variable}
         antialiased
       `}
       >

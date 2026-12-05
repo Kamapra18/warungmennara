@@ -1,22 +1,28 @@
-import React from "react";
-import { FaWhatsapp } from "react-icons/fa";
+import { FaWhatsapp } from 'react-icons/fa';
 
-const WhatsAppFloatingButton: React.FC = () => {
-  const phoneNumber = "6281237735005";
-  const message =
-    "Halo, saya ingin tanya dulu tentang produk Warung Mennara, bisa?";
-  const whatsappLink = `https://api.whatsapp.com/send?phone=${phoneNumber}&text=${encodeURIComponent(
-    message
-  )}`;
+import { buildWaLink } from '@/lib/buildWaLink';
+
+interface WhatsAppFloatingButtonProps {
+  waNumber: string;
+}
+
+const WhatsAppFloatingButton = ({ waNumber }: WhatsAppFloatingButtonProps) => {
+  const whatsappLink = buildWaLink(waNumber);
 
   return (
     <a
       href={whatsappLink}
       target="_blank"
       rel="noopener noreferrer"
-      className="fixed bottom-5 right-6 z-40 bg-[#25D366] hover:bg-[#1ebe5d] text-white px-4 py-3 rounded-full shadow-lg transition duration-300 flex items-center gap-2">
-      <FaWhatsapp size={24} />
-      <span className="hidden md:inline font-medium">Chat Kami</span>
+      aria-label="Chat kami di WhatsApp"
+      className="group fixed bottom-5 right-5 z-40 inline-flex min-h-12 items-center gap-2 rounded-full bg-wa px-4 py-3 text-paper shadow-lg transition-[transform,box-shadow,filter] duration-200 hover:-translate-y-1 hover:brightness-95 hover:shadow-xl active:translate-y-0 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
+    >
+      <FaWhatsapp
+        aria-hidden="true"
+        size={24}
+        className="transition-transform duration-200 group-hover:scale-110 motion-reduce:transition-none"
+      />
+      <span className="hidden font-medium md:inline">Chat kami</span>
     </a>
   );
 };

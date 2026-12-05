@@ -1,29 +1,177 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import { Menu, X } from "lucide-react";
-import Logo from "./Logo";
-import NavLinks from "./NavLinks";
-import MobileMenu from "./MobileMenu";
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { Menu, X } from 'lucide-react';
 
-const Navbar = () => {
+import { ScrollTrigger, scheduleScrollTriggerRefresh, useGSAP } from '@/lib/gsap';
+
+import Logo from './Logo';
+import MobileMenu from './MobileMenu';
+import NavLinks, { NAV_LINKS } from './NavLinks';
+
+interface NavbarProps {
+  logoUrl?: string;
+}
+
+const MOBILE_MENU_ID = 'mobile-menu';
+
+export default function Navbar({ logoUrl }: NavbarProps) {
   const [open, setOpen] = useState(false);
+  const [menuMounted, setMenuMounted] = useState(false);
+  const [activeHref, setActiveHref] = useState<string | null>(null);
+  const [scrolled, setScrolled] = useState(false);
+  const [focusMenuOnOpen, setFocusMenuOnOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (NAV_LINKS.some((link) => link.href === hash)) {
+      setActiveHref(hash);
+    }
+  }, []);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(min-width: 768px)');
+    const onChange = (event: MediaQueryListEvent) => {
+      if (event.matches) {
+        setOpen(false);
+      }
+    };
+
+    mediaQuery.addEventListener('change', onChange);
+    return () => mediaQuery.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+
+    const root = document.documentElement;
+    const previousOverflow = root.style.overflow;
+    root.style.overflow = 'hidden';
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        toggleRef.current?.focus();
+      }
+    };
+
+    document.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      root.style.overflow = previousOverflow;
+    };
+  }, [open]);
+
+  useGSAP(
+    () => {
+      const sections = [
+        { id: 'home', href: null },
+        ...NAV_LINKS.map((link) => ({ id: link.href.slice(1), href: link.href })),
+      ];
+
+      const triggers = sections.map(({ id, href }) => {
+        const element = document.getElementById(id);
+        if (!element) return null;
+
+        return ScrollTrigger.create({
+          trigger: element,
+          start: id === 'home' ? 'top top' : 'top 45%',
+          end: 'bottom 45%',
+          onToggle: (self) => {
+            if (self.isActive) {
+              setActiveHref(href);
+            }
+          },
+          onRefresh: (self) => {
+            if (self.isActive) {
+              setActiveHref(href);
+            }
+          },
+        });
+      });
+
+      const cancelRefresh = scheduleScrollTriggerRefresh();
+
+      return () => {
+        cancelRefresh();
+        triggers.forEach((trigger) => trigger?.kill());
+      };
+    },
+    { dependencies: [] },
+  );
+
+  const openMenu = (focusOnOpen: boolean) => {
+    setFocusMenuOnOpen(focusOnOpen);
+    setMenuMounted(true);
+    setOpen(true);
+  };
+
+  const closeMenu = () => {
+    setOpen(false);
+  };
+
+  const toggleMenu = (event: MouseEvent<HTMLButtonElement>) => {
+    if (open) {
+      closeMenu();
+    } else {
+      openMenu(event.detail === 0);
+    }
+  };
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-[#D4AA7D] px-4 py-2 flex justify-between items-center shadow-md">
-      <Logo />
-      <div className="hidden md:flex gap-8">
-        <NavLinks />
-      </div>
-      <button
-        className="md:hidden"
-        onClick={() => setOpen(!open)}
-        aria-label="Toggle menu">
-        {open ? <X size={24} /> : <Menu size={24} />}
-      </button>
-      {open && <MobileMenu onClose={() => setOpen(false)} />}
-    </nav>
-  );
-};
+    <header
+      className={`sticky top-0 z-50 h-16 border-b bg-cream transition-[box-shadow,border-color] duration-300 motion-reduce:transition-none md:h-20 ${
+        scrolled
+          ? 'border-line shadow-[0_10px_30px_-26px_rgba(59,36,24,0.35)]'
+          : 'border-line/70 shadow-none'
+      }`}
+    >
+      <nav
+        aria-label="Navigasi utama"
+        className="mx-auto flex h-full max-w-[1120px] items-center justify-between gap-4 px-4 md:px-6"
+      >
+        <Logo src={logoUrl} />
 
-export default Navbar;
+        <div className="hidden md:block">
+          <NavLinks activeHref={activeHref} />
+        </div>
+
+        <button
+          ref={toggleRef}
+          type="button"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-md text-espresso transition-colors motion-reduce:transition-none hover:bg-espresso/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-espresso md:hidden"
+          aria-label={open ? 'Tutup menu' : 'Buka menu'}
+          aria-expanded={open}
+          aria-controls={MOBILE_MENU_ID}
+          onClick={toggleMenu}
+        >
+          {open ? <X aria-hidden="true" size={22} /> : <Menu aria-hidden="true" size={22} />}
+        </button>
+      </nav>
+
+      {menuMounted ? (
+        <MobileMenu
+          id={MOBILE_MENU_ID}
+          menuRef={menuRef}
+          activeHref={activeHref}
+          focusOnOpen={focusMenuOnOpen}
+          open={open}
+          onClose={closeMenu}
+          onExited={() => setMenuMounted(false)}
+        />
+      ) : null}
+    </header>
+  );
+}

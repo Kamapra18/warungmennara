@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Plus, Search, Edit, Trash2, ChevronLeft, ChevronRight, Loader2, X, Image as ImageIcon, Tag } from 'lucide-react';
 import Image from 'next/image';
 import { formatRupiah } from '@/lib/formatRupiah';
+import { isSupabaseStorageUrl } from '@/lib/images';
 import {
   createProduct,
   updateProduct,
@@ -530,6 +531,7 @@ export default function ProductsContent({ initialProducts }: ProductsContentProp
                                 src={product.thumbnail_url}
                                 alt={product.name}
                                 fill
+                                unoptimized={isSupabaseStorageUrl(product.thumbnail_url)}
                                 className="object-cover"
                                 sizes="48px"
                               />
@@ -821,6 +823,7 @@ export default function ProductsContent({ initialProducts }: ProductsContentProp
                             src={formData.thumbnail_url}
                             alt="Thumbnail"
                             fill
+                            unoptimized={isSupabaseStorageUrl(formData.thumbnail_url)}
                             className="object-cover"
                             sizes="96px"
                           />
@@ -886,6 +889,7 @@ export default function ProductsContent({ initialProducts }: ProductsContentProp
                               src={img.image_url}
                               alt={img.alt ?? `Gambar ${index + 1}`}
                               fill
+                              unoptimized={isSupabaseStorageUrl(img.image_url)}
                               className="object-cover"
                               sizes="96px"
                             />

@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 
+import { isSupabaseStorageUrl } from '@/lib/images';
 import type { ProductWithRelations } from '@/lib/types';
 
 import { LabelFrame } from '../ui/LabelFrame';
@@ -32,6 +33,7 @@ export default function ProductCard({ product, onOpen }: ProductCardProps) {
               alt={product.name}
               fill
               sizes="(max-width: 639px) 50vw, (max-width: 1279px) 33vw, 25vw"
+              unoptimized={isSupabaseStorageUrl(product.thumbnail_url)}
               className="object-contain"
             />
           ) : (

@@ -1,5 +1,7 @@
 import Image from 'next/image';
 
+import { isSupabaseStorageUrl } from '@/lib/images';
+
 interface LogoProps {
   src?: string;
 }
@@ -17,6 +19,7 @@ const Logo = ({ src }: LogoProps) => {
         alt="Logo Warung Mennara"
         width={40}
         height={40}
+        unoptimized={isSupabaseStorageUrl(logoSrc)}
         className="h-10 w-10 object-contain"
       />
       <span className="font-heading text-lg leading-none tracking-[0.5px] text-espresso sm:text-xl">

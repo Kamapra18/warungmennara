@@ -7,6 +7,7 @@ import gsap from 'gsap';
 import { FaChevronLeft, FaChevronRight, FaTimes, FaWhatsapp } from 'react-icons/fa';
 
 import { formatRupiah } from '@/lib/formatRupiah';
+import { isSupabaseStorageUrl } from '@/lib/images';
 import type { ProductWithRelations } from '@/lib/types';
 
 import { Button } from '../ui/Button';
@@ -404,6 +405,7 @@ function ProductGallery({
             alt={image.alt}
             fill
             sizes="(max-width: 639px) 100vw, 520px"
+            unoptimized={isSupabaseStorageUrl(image.src)}
             className="object-contain"
           />
         </div>

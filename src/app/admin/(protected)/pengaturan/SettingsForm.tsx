@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { saveSiteSettings } from '@/app/admin/pengaturan/actions';
 import { uploadImage, deleteImage, type UploadFolder } from '@/lib/upload';
 import { parseCoordinates, buildEmbedUrl, buildMapsSearchUrl } from '@/lib/maps';
+import { isSupabaseStorageUrl } from '@/lib/images';
 import Image from 'next/image';
 
 function buildEmbedUrlFromAddress(address: string): string {
@@ -444,6 +445,7 @@ function SettingField({
                   src={preview}
                   alt={`Preview ${label}`}
                   fill
+                  unoptimized={isSupabaseStorageUrl(preview)}
                   className="object-cover rounded-md border border-gray-200"
                   sizes="320px"
                 />

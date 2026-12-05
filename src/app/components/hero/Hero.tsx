@@ -6,6 +6,7 @@ import { FaWhatsapp } from 'react-icons/fa';
 
 import { buildWaLink } from '@/lib/buildWaLink';
 import { GSAP_MEDIA, gsap, scheduleScrollTriggerRefresh, useGSAP } from '@/lib/gsap';
+import { isSupabaseStorageUrl } from '@/lib/images';
 import { Button } from '../ui/Button';
 import { LabelFrame } from '../ui/LabelFrame';
 import { Stamp } from '../ui/Stamp';
@@ -429,6 +430,7 @@ export default function Hero({ title, subtitle, imageUrl, logoUrl, waNumber }: H
                   alt=""
                   width={56}
                   height={56}
+                  unoptimized={isSupabaseStorageUrl(heroLogo)}
                   className="h-12 w-12 object-contain sm:h-16 sm:w-16"
                 />
               </div>
@@ -455,6 +457,7 @@ export default function Hero({ title, subtitle, imageUrl, logoUrl, waNumber }: H
                       priority
                       draggable={false}
                       sizes="(min-width: 1024px) 48vw, (min-width: 768px) 52vw, 90vw"
+                      unoptimized={isSupabaseStorageUrl(heroImage)}
                       className="scale-[1.04] object-contain drop-shadow-[0_30px_30px_rgba(59,36,24,0.22)]"
                     />
                   </div>

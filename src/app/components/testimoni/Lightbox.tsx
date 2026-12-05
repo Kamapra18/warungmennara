@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 
+import { isSupabaseStorageUrl } from "@/lib/images";
 import type { Testimonial } from "@/lib/types";
 
 interface LightboxProps {
@@ -199,6 +200,7 @@ export default function Lightbox({
               alt={current.caption || "Testimoni pelanggan Warung Mennara"}
               fill
               sizes="100vw"
+              unoptimized={isSupabaseStorageUrl(current.image_url)}
               className="object-contain"
               priority
             />

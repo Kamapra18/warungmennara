@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { FaFacebook, FaInstagram, FaTiktok } from "react-icons/fa";
+import { isSupabaseStorageUrl } from "@/lib/images";
 import type { SiteSettings } from "@/lib/types";
 
 interface FooterProps {
@@ -26,6 +27,7 @@ export default function Footer({ settings }: FooterProps) {
             alt="Logo Warung Mennara"
             width={96}
             height={96}
+            unoptimized={isSupabaseStorageUrl(logoUrl)}
             className="h-12 w-auto md:h-16"
             priority
           />

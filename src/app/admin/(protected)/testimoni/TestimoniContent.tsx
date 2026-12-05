@@ -6,6 +6,7 @@ import { Plus, Search, Edit, Trash2, ChevronLeft, ChevronRight, Loader2, X, Imag
 import Image from 'next/image';
 import Cropper from 'react-easy-crop';
 import { uploadImage, deleteImage } from '@/lib/upload';
+import { isSupabaseStorageUrl } from '@/lib/images';
 import {
   createTestimonial,
   updateTestimonial,
@@ -427,6 +428,7 @@ export default function TestimoniContent({ initialTestimonials }: TestimoniConte
                             src={testimonial.image_url}
                             alt={testimonial.caption ?? `Testimoni ${rowIndex + 1}`}
                             fill
+                            unoptimized={isSupabaseStorageUrl(testimonial.image_url)}
                             className="object-cover"
                             sizes="64px"
                           />
@@ -528,6 +530,7 @@ export default function TestimoniContent({ initialTestimonials }: TestimoniConte
                             src={formData.image_url}
                             alt="Preview"
                             fill
+                            unoptimized={isSupabaseStorageUrl(formData.image_url)}
                             className="object-cover"
                             sizes="96px"
                           />

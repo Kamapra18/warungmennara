@@ -10,6 +10,7 @@ import {
   gsap,
   useGSAP,
 } from "@/lib/gsap";
+import { isSupabaseStorageUrl } from "@/lib/images";
 import Lightbox from "./Lightbox";
 import type { Testimonial } from "@/lib/types";
 
@@ -330,6 +331,7 @@ export default function TestimoniGallery({
                         : "calc(33.333% - 16px)"
                     }
                     className="object-cover transition-transform duration-300 motion-reduce:transition-none [@media(hover:hover)]:hover:scale-[1.03]"
+                    unoptimized={isSupabaseStorageUrl(testimonial.image_url)}
                     loading="lazy"
                   />
                 </div>

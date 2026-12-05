@@ -40,16 +40,44 @@ export const ContactSection = ({ settings }: ContactSectionProps) => {
         </LabelFrame>
 
         <LabelFrame variant="single" surface="paper" className="mb-8 md:mb-10">
-          <div className="grid gap-6 p-1 md:grid-cols-[0.8fr_1.2fr] md:items-center md:gap-10 md:p-2">
-            <div className="flex flex-col items-start space-y-3">
-              <h3 className="font-heading text-xl leading-none tracking-[0.5px] text-espresso md:text-2xl">
-                JAM OPERASIONAL
-              </h3>
-              <p className="text-sm text-ink-soft">
-                Waktu Indonesia Tengah (WITA) · {BUSINESS_INFO.timeZone}
-              </p>
+          <div className="grid gap-5 p-1 md:grid-cols-[0.85fr_1.15fr] md:items-stretch md:gap-8 md:p-2">
+            <div className="relative flex flex-col justify-between gap-8 overflow-hidden rounded-md border border-dashed border-brown/50 bg-sand/60 p-5 md:p-6">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full border border-brown/15"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-4 -top-4 h-16 w-16 rounded-full border border-dashed border-brown/25"
+              />
+
+              <div className="relative">
+                <h3 className="font-heading text-2xl leading-none tracking-[0.5px] text-espresso md:text-3xl">
+                  JAM OPERASIONAL
+                </h3>
+                <p className="mt-3 max-w-[24ch] text-sm leading-relaxed text-ink-soft">
+                  Waktu Indonesia Tengah (WITA)
+                </p>
+              </div>
+
+              <div className="relative flex items-center gap-3">
+                <span className="flex h-11 w-14 shrink-0 items-center justify-center rounded border-[1.5px] border-brown bg-cream font-heading text-base leading-none tracking-[0.5px] text-brown">
+                  WITA
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[11px] uppercase tracking-[0.16em] text-brown">
+                    Zona waktu
+                  </p>
+                  <p className="truncate text-sm font-medium text-espresso">
+                    {BUSINESS_INFO.timeZone}
+                  </p>
+                </div>
+              </div>
             </div>
-            <OperatingHours />
+
+            <div className="flex flex-col justify-center md:pl-1">
+              <OperatingHours />
+            </div>
           </div>
         </LabelFrame>
 

@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
-import { Bebas_Neue, DM_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/react"; // ⬅️ Tambahkan ini
 import "./globals.css";
 
-const bebasNeue = Bebas_Neue({
+const bebasNeue = localFont({
+  src: "./fonts/BebasNeue-Regular-latin.woff2",
   weight: "400",
-  subsets: ["latin"],
+  style: "normal",
   variable: "--font-bebas-neue",
 });
-const dmSans = DM_Sans({
-  weight: ["400", "500"],
-  subsets: ["latin"],
+const dmSans = localFont({
+  src: "./fonts/DMSans-Variable-latin.woff2",
+  weight: "400 500",
+  style: "normal",
   variable: "--font-dm-sans",
 });
 
